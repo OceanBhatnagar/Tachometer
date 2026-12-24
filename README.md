@@ -73,30 +73,26 @@ Developed as part of **Team i5 – IoT and Embedded Systems** under the **Intel 
 
 ### System Data Flow
 
-```mermaid
-flowchart LR
-    Wheel["Motor Wheel (White Strip)"] -->|"IR Reflection"| IRSensor["IR Sensor Module"]
-    IRSensor -->|"Active-LOW Pulse on GPIO 13"| ESP32["ESP32 MCU (INPUT_PULLUP)"]
-    ESP32 -->|"Count Pulses over 1000 ms Window"| Calc["RPM = pulseCount * 60"]
-    Calc -->|"I2C Address 0x27 (Wire.h)"| LCD["16x2 I2C LCD (RPM Counter)"]
-    Calc -->|"UART 9600 Baud"| SerialMon["USB Serial Monitor"]
-```
+<p align="center">
+  <img src="docs/images/architecture_roadmap.png" alt="System Architecture & Engineering Stack" width="100%" />
+</p>
+
 
 ### Firmware Execution Loop
 
-```mermaid
-flowchart TD
-    Start(["setup()"]) --> Init["Serial 9600, GPIO 13 INPUT_PULLUP, lcd.init() & backlight"]
-    Init --> ReadTime["Read currentMillis = millis()"]
-    ReadTime --> CheckIR{"digitalRead(13) == LOW?"}
-    CheckIR -->|"Yes"| Count["pulseCount++ and delay(10)"]
-    CheckIR -->|"No"| CheckWindow
-    Count --> CheckWindow{"currentMillis - lastMillis >= 1000?"}
-    CheckWindow -->|"No"| ReadTime
-    CheckWindow -->|"Yes"| Compute["rpm = pulseCount * 60; reset pulseCount = 0"]
-    Compute --> Output["Print to Serial and update LCD rows 0 & 1"]
-    Output --> ReadTime
-```
+
+- Start(["setup()"]) → Serial 9600, GPIO 13 INPUT_PULLUP, lcd.init() & backlight
+- Serial 9600, GPIO 13 INPUT_PULLUP, lcd.init() & backlight → Read currentMillis = millis()
+- Read currentMillis = millis() → digitalRead(13) == LOW?
+- digitalRead(13) == LOW? → "Yes"  pulseCount++ and delay(10)
+- digitalRead(13) == LOW? → "No"  currentMillis - lastMillis >= 1000?
+- pulseCount++ and delay(10) → currentMillis - lastMillis >= 1000?
+- currentMillis - lastMillis >= 1000? → "No"  Read currentMillis = millis()
+- currentMillis - lastMillis >= 1000? → "Yes"  rpm = pulseCount * 60; reset pulseCount = 0
+- rpm = pulseCount * 60; reset pulseCount = 0 → Print to Serial and update LCD rows 0 & 1
+- Print to Serial and update LCD rows 0 & 1 → Read currentMillis = millis()
+
+
 
 ### Measurement & Calibration Details
 
